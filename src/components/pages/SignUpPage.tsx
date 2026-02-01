@@ -6,8 +6,6 @@ import {
   TextInput,
   PasswordInput,
   Button,
-  Modal,
-  Text,
   Loader,
   Progress,
 } from "@mantine/core";
@@ -15,6 +13,7 @@ import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { SignUpCompleteModal } from "@/components/modals/SignUpCompleteModal";
 
 // Password strength validation utilities
 const passwordStrengthCriteria = {
@@ -94,9 +93,10 @@ function sleep(ms: number) {
 }
 
 export function SignUpPage() {
-  const [resultModalOpened, { open: openResultModal, close: closeResultModal }] =
+  const [signUpCompleteModalOpened, { open: openSignUpCompleteModal, close: closeSignUpCompleteModal }] =
     useDisclosure(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState("");
 
   const form = useForm({
     defaultValues: {
@@ -104,24 +104,23 @@ export function SignUpPage() {
       password: "",
       confirmPassword: "",
     },
-    onSubmit: async () => {
+    onSubmit: async ({ value }) => {
       setIsSubmitting(true);
       await sleep(2000);
       setIsSubmitting(false);
-      openResultModal();
+      setSubmittedEmail(value.email);
+      form.reset();
+      openSignUpCompleteModal();
     },
   });
 
   return (
     <>
-      <Modal
-        opened={resultModalOpened}
-        onClose={closeResultModal}
-        title="Resultado"
-        centered
-      >
-        <Text>TO-DO</Text>
-      </Modal>
+      <SignUpCompleteModal
+        opened={signUpCompleteModalOpened}
+        onClose={closeSignUpCompleteModal}
+        email={submittedEmail}
+      />
 
       <main className="min-h-screen flex items-center justify-center bg-[#f0f0f0] p-4">
         <article className="bg-white rounded-lg shadow-md w-full max-w-md p-8">
