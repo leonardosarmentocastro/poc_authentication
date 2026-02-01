@@ -5,12 +5,25 @@ import { z } from "zod";
 import { TextInput, Button, Modal, Loader } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { EmailSentModal } from "./EmailSentModal";
 
+// Zod schema for email validation
 const emailSchema = z
   .email({ error: "Formato de e-mail inválido" })
   .min(1, { error: "E-mail é obrigatório" });
+
+// Helper to create a validator from a Zod schema
+function createSchemaValidator<T>(schema: z.ZodType<T>) {
+  return ({ value }: { value: T }) => {
+    const result = schema.safeParse(value);
+    return result.success ? undefined : result.error.issues[0].message;
+  };
+}
+
+// Reusable validator
+const validateEmail = createSchemaValidator(emailSchema);
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -25,8 +38,11 @@ export function ForgotPasswordModal({
   opened,
   onClose,
 }: ForgotPasswordModalProps) {
+  const pathname = usePathname();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [emailSentModalOpened, { open: openEmailSentModal, close: closeEmailSentModal }] = useDisclosure(false);
+
+  const isOnSignUpPage = pathname === "/signup";
 
   const form = useForm({
     defaultValues: {
@@ -44,6 +60,7 @@ export function ForgotPasswordModal({
 
   const handleClose = () => {
     form.reset();
+    setIsSubmitting(false);
     onClose();
   };
 
@@ -95,12 +112,8 @@ export function ForgotPasswordModal({
               <form.Field
                 name="email"
                 validators={{
-                  onBlur: ({ value }) => {
-                    const result = emailSchema.safeParse(value);
-                    return result.success
-                      ? undefined
-                      : result.error.issues[0].message;
-                  },
+                  onBlur: validateEmail,
+                  onChange: validateEmail,
                 }}
               >
                 {(field) => (
@@ -133,9 +146,20 @@ export function ForgotPasswordModal({
             </div>
 
             <form.Subscribe
-              selector={(state) => [state.canSubmit, state.isValidating, state.isPristine]}
+              selector={(state) => {
+                const fieldMetaValues = Object.values(state.fieldMeta);
+                const allFieldsTouched =
+                  fieldMetaValues.length > 0 &&
+                  fieldMetaValues.every((meta) => meta?.isTouched);
+
+                return {
+                  canSubmit: state.canSubmit,
+                  isValidating: state.isValidating,
+                  allFieldsTouched,
+                };
+              }}
             >
-              {([canSubmit, isValidating, isPristine]) => (
+              {({ canSubmit, isValidating, allFieldsTouched }) => (
                 <Button
                   type="submit"
                   fullWidth
@@ -143,7 +167,7 @@ export function ForgotPasswordModal({
                   size="md"
                   radius="md"
                   className="!text-[14px]"
-                  disabled={isSubmitting || !canSubmit || isValidating || isPristine}
+                  disabled={isSubmitting || isValidating || !canSubmit || !allFieldsTouched}
                 >
                   {isSubmitting ? (
                     <Loader size="sm" color="white" />
@@ -156,15 +180,17 @@ export function ForgotPasswordModal({
           </fieldset>
         </form>
 
-        <footer className="mt-[20px] text-center">
-          <p className="text-[14px] font-normal">Não tem uma conta?</p>
-          <Link
-            href="/signup"
-            className="text-[14px] font-semibold text-sky-500 hover:text-sky-600 hover:underline"
-          >
-            Clique aqui para criar uma conta
-          </Link>
-        </footer>
+        {!isOnSignUpPage && (
+          <footer className="mt-[20px] text-center">
+            <p className="text-[14px] font-normal">Não tem uma conta?</p>
+            <Link
+              href="/signup"
+              className="text-[14px] font-semibold text-sky-500 hover:text-sky-600 hover:underline"
+            >
+              Clique aqui para criar uma conta
+            </Link>
+          </footer>
+        )}
       </article>
       </Modal>
     </>

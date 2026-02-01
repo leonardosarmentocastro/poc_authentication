@@ -14,6 +14,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { SignUpCompleteModal } from "@/components/modals/SignUpCompleteModal";
+import { EmailAlreadyExistsModal } from "@/components/modals/EmailAlreadyExistsModal";
+
+// Hardcoded email to simulate "email already exists" scenario
+const EXISTING_EMAIL = "email@already-exists.com";
 
 // Password strength validation utilities
 const passwordStrengthCriteria = {
@@ -95,6 +99,8 @@ function sleep(ms: number) {
 export function SignUpPage() {
   const [signUpCompleteModalOpened, { open: openSignUpCompleteModal, close: closeSignUpCompleteModal }] =
     useDisclosure(false);
+  const [emailAlreadyExistsModalOpened, { open: openEmailAlreadyExistsModal, close: closeEmailAlreadyExistsModal }] =
+    useDisclosure(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedEmail, setSubmittedEmail] = useState("");
 
@@ -110,7 +116,13 @@ export function SignUpPage() {
       setIsSubmitting(false);
       setSubmittedEmail(value.email);
       form.reset();
-      openSignUpCompleteModal();
+
+      // Check if email already exists (simulated with hardcoded email)
+      if (value.email.toLowerCase() === EXISTING_EMAIL) {
+        openEmailAlreadyExistsModal();
+      } else {
+        openSignUpCompleteModal();
+      }
     },
   });
 
@@ -119,6 +131,12 @@ export function SignUpPage() {
       <SignUpCompleteModal
         opened={signUpCompleteModalOpened}
         onClose={closeSignUpCompleteModal}
+        email={submittedEmail}
+      />
+
+      <EmailAlreadyExistsModal
+        opened={emailAlreadyExistsModalOpened}
+        onClose={closeEmailAlreadyExistsModal}
         email={submittedEmail}
       />
 
