@@ -3,8 +3,10 @@
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import { TextInput, Button, Modal, Loader } from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
 import { useState } from "react";
+import { EmailSentModal } from "./EmailSentModal";
 
 const emailSchema = z
   .email({ error: "Formato de e-mail inválido" })
@@ -24,6 +26,7 @@ export function ForgotPasswordModal({
   onClose,
 }: ForgotPasswordModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailSentModalOpened, { open: openEmailSentModal, close: closeEmailSentModal }] = useDisclosure(false);
 
   const form = useForm({
     defaultValues: {
@@ -33,28 +36,39 @@ export function ForgotPasswordModal({
       setIsSubmitting(true);
       await sleep(2000);
       setIsSubmitting(false);
-      // TODO: Implement password reset logic
+      form.reset();
       onClose();
+      openEmailSentModal();
     },
   });
 
+  const handleClose = () => {
+    form.reset();
+    onClose();
+  };
+
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      centered
-      withCloseButton={false}
-      size="md"
-      overlayProps={{
-        backgroundOpacity: 0.55,
-        blur: 3,
-      }}
-      classNames={{
-        content: "!rounded-lg !p-0",
-        body: "!p-0",
-      }}
-    >
-      <article className="p-6">
+    <>
+      <EmailSentModal
+        opened={emailSentModalOpened}
+        onClose={closeEmailSentModal}
+      />
+
+      <Modal
+        opened={opened}
+        onClose={handleClose}
+        centered
+        size="md"
+        overlayProps={{
+          backgroundOpacity: 0.55,
+          blur: 3,
+        }}
+        classNames={{
+          content: "!rounded-lg !p-0",
+          body: "!p-0",
+        }}
+      >
+      <article className="p-6 pt-0">
         <header className="text-center mb-4">
           <h2 className="text-[18px] font-extrabold text-gray-900 uppercase tracking-wide">
             Esqueceu sua senha?
@@ -119,9 +133,9 @@ export function ForgotPasswordModal({
             </div>
 
             <form.Subscribe
-              selector={(state) => [state.canSubmit, state.isValidating]}
+              selector={(state) => [state.canSubmit, state.isValidating, state.isPristine]}
             >
-              {([canSubmit, isValidating]) => (
+              {([canSubmit, isValidating, isPristine]) => (
                 <Button
                   type="submit"
                   fullWidth
@@ -129,7 +143,7 @@ export function ForgotPasswordModal({
                   size="md"
                   radius="md"
                   className="!text-[14px]"
-                  disabled={isSubmitting || !canSubmit || isValidating}
+                  disabled={isSubmitting || !canSubmit || isValidating || isPristine}
                 >
                   {isSubmitting ? (
                     <Loader size="sm" color="white" />
@@ -152,7 +166,8 @@ export function ForgotPasswordModal({
           </Link>
         </footer>
       </article>
-    </Modal>
+      </Modal>
+    </>
   );
 }
 
