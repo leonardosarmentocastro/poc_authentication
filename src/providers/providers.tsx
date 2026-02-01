@@ -6,8 +6,8 @@ import { useState } from "react";
 
 const theme = createTheme({
   primaryColor: "indigo",
-  fontFamily: "var(--font-geist-sans), sans-serif",
-  fontFamilyMonospace: "var(--font-geist-mono), monospace",
+  fontFamily: "var(--font-plus-jakarta-sans), sans-serif",
+  fontFamilyMonospace: "var(--font-open-sans), sans-serif",
 });
 
 export function Providers({ children }: { children: React.ReactNode }) {

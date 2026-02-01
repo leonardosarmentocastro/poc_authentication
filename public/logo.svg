@@ -1,0 +1,24 @@
+<svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer circle -->
+  <circle cx="40" cy="40" r="38" stroke="#1a1a1a" stroke-width="2" fill="white"/>
+
+  <!-- Inner circle -->
+  <circle cx="40" cy="40" r="30" stroke="#1a1a1a" stroke-width="1.5" fill="white"/>
+
+  <!-- Left decorative lines -->
+  <line x1="8" y1="36" x2="18" y2="36" stroke="#1a1a1a" stroke-width="2"/>
+  <line x1="8" y1="40" x2="18" y2="40" stroke="#1a1a1a" stroke-width="2"/>
+  <line x1="8" y1="44" x2="18" y2="44" stroke="#1a1a1a" stroke-width="2"/>
+
+  <!-- Right decorative lines -->
+  <line x1="62" y1="36" x2="72" y2="36" stroke="#1a1a1a" stroke-width="2"/>
+  <line x1="62" y1="40" x2="72" y2="40" stroke="#1a1a1a" stroke-width="2"/>
+  <line x1="62" y1="44" x2="72" y2="44" stroke="#1a1a1a" stroke-width="2"/>
+
+  <!-- DEZ text -->
+  <text x="40" y="46" font-family="Arial Black, sans-serif" font-size="18" font-weight="900" text-anchor="middle" fill="#1a1a1a">DEZ</text>
+
+  <!-- Small curved text placeholder at bottom -->
+  <text x="40" y="58" font-family="Arial, sans-serif" font-size="5" text-anchor="middle" fill="#1a1a1a">DESIGN CRIATIVO PREMIUM</text>
+</svg>
+

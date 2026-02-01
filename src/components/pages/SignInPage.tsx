@@ -1,0 +1,199 @@
+"use client";
+
+import { useForm } from "@tanstack/react-form";
+import { z } from "zod";
+import {
+  TextInput,
+  PasswordInput,
+  Button,
+  Modal,
+  Text,
+  Loader,
+} from "@mantine/core";
+import { useDisclosure } from "@mantine/hooks";
+import Link from "next/link";
+import Image from "next/image";
+import { useState } from "react";
+
+const emailSchema = z.string().min(1, "E-mail é obrigatório").email("Formato de e-mail inválido");
+const passwordSchema = z.string().min(1, "Senha é obrigatória");
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function SignInPage() {
+  const [opened, { open, close }] = useDisclosure(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+    onSubmit: async () => {
+      setIsSubmitting(true);
+      await sleep(2000);
+      setIsSubmitting(false);
+      open();
+    },
+  });
+
+  return (
+    <>
+      <Modal opened={opened} onClose={close} title="Resultado" centered>
+        <Text>TO-DO</Text>
+      </Modal>
+
+      <main className="min-h-screen flex items-center justify-center bg-[#f0f0f0] p-4">
+        <article className="bg-white rounded-lg shadow-md w-full max-w-md p-8">
+          <header className="flex flex-col items-center mb-[20px]">
+            <figure className="mb-4">
+              <Image
+                src="/logo.svg"
+                alt="Logo da empresa"
+                width={80}
+                height={80}
+                priority
+              />
+            </figure>
+            <h1 className="text-[20px] font-extrabold text-gray-900 uppercase tracking-wide">
+              Entrar na sua conta
+            </h1>
+            <p className="text-[14px] text-black text-center">
+              Bem vindo! Insira seus dados de cadastro
+              <br />
+              para entrar em nossa plataforma.
+            </p>
+          </header>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              form.handleSubmit();
+            }}
+          >
+            <fieldset disabled={isSubmitting} className="space-y-4">
+              <div>
+                <form.Field
+                  name="email"
+                  validators={{
+                    onBlur: ({ value }) => {
+                      const result = emailSchema.safeParse(value);
+                      return result.success ? undefined : result.error.issues[0].message;
+                    },
+                  }}
+                >
+                  {(field) => (
+                    <>
+                      <TextInput
+                        label="E-mail"
+                        classNames={{
+                          input: "!bg-[#F1F3F5] !border-none",
+                          label: "!text-black !text-[14px] !font-semibold",
+                        }}
+                        placeholder="Clique aqui e digite seu e-mail"
+                        withAsterisk
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        error={
+                          field.state.meta.isTouched &&
+                          field.state.meta.errors.length > 0
+                        }
+                      />
+                      {field.state.meta.isTouched &&
+                        field.state.meta.errors.length > 0 && (
+                          <p className="text-[14px] font-medium text-red-500 mt-[5px]">
+                            {field.state.meta.errors[0]}
+                          </p>
+                        )}
+                    </>
+                  )}
+                </form.Field>
+              </div>
+
+              <div>
+                <form.Field
+                  name="password"
+                  validators={{
+                    onBlur: ({ value }) => {
+                      const result = passwordSchema.safeParse(value);
+                      return result.success ? undefined : result.error.issues[0].message;
+                    },
+                  }}
+                >
+                  {(field) => (
+                    <>
+                      <PasswordInput
+                        label="Senha"
+                        placeholder="Digite aqui sua senha de acesso"
+                        classNames={{
+                          input: "!bg-[#F1F3F5] !border-none",
+                          label: "!text-black !text-[14px] !font-semibold",
+                        }}
+                        withAsterisk
+                        value={field.state.value}
+                        onChange={(e) => field.handleChange(e.target.value)}
+                        onBlur={field.handleBlur}
+                        error={
+                          field.state.meta.isTouched &&
+                          field.state.meta.errors.length > 0
+                        }
+                      />
+                      {field.state.meta.isTouched &&
+                        field.state.meta.errors.length > 0 && (
+                          <p className="text-[14px] font-medium text-red-500 mt-[5px]">
+                            {field.state.meta.errors[0]}
+                          </p>
+                        )}
+                    </>
+                  )}
+                </form.Field>
+              </div>
+
+              <nav className="text-left">
+                <Link
+                  href="/forgot-password"
+                  className="text-[14px] font-semibold text-sky-500 hover:text-sky-600 hover:underline"
+                >
+                  Esqueceu sua senha?
+                </Link>
+              </nav>
+
+              <Button
+                type="submit"
+                fullWidth
+                color="dark"
+                size="md"
+                radius="md"
+                className="!text-[14px]"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <Loader size="sm" color="white" />
+                ) : (
+                  "Entrar na plataforma"
+                )}
+              </Button>
+            </fieldset>
+          </form>
+
+          <footer className="mt-[20px] text-center">
+            <p className="text-[14px] font-normal">
+              Não tem uma conta?
+            </p>
+            <Link
+              href="/signup"
+              className="text-[14px] font-semibold text-sky-500 hover:text-sky-600 hover:underline"
+            >
+              Clique aqui para criar uma conta
+            </Link>
+          </footer>
+        </article>
+      </main>
+    </>
+  );
+}
+
