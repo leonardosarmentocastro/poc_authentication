@@ -14,6 +14,7 @@ import { useDisclosure } from "@mantine/hooks";
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { ForgotPasswordModal } from "@/components/modals/ForgotPasswordModal";
 
 const emailSchema = z.email({ error: "Formato de e-mail inválido" }).min(1, { error: "E-mail é obrigatório" });
 const passwordSchema = z.string().min(1, "Senha é obrigatória");
@@ -23,7 +24,8 @@ function sleep(ms: number) {
 }
 
 export function SignInPage() {
-  const [opened, { open, close }] = useDisclosure(false);
+  const [resultModalOpened, { open: openResultModal, close: closeResultModal }] = useDisclosure(false);
+  const [forgotPasswordModalOpened, { open: openForgotPasswordModal, close: closeForgotPasswordModal }] = useDisclosure(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm({
@@ -35,15 +37,20 @@ export function SignInPage() {
       setIsSubmitting(true);
       await sleep(2000);
       setIsSubmitting(false);
-      open();
+      openResultModal();
     },
   });
 
   return (
     <>
-      <Modal opened={opened} onClose={close} title="Resultado" centered>
+      <Modal opened={resultModalOpened} onClose={closeResultModal} title="Resultado" centered>
         <Text>TO-DO</Text>
       </Modal>
+
+      <ForgotPasswordModal
+        opened={forgotPasswordModalOpened}
+        onClose={closeForgotPasswordModal}
+      />
 
       <main className="min-h-screen flex items-center justify-center bg-[#f0f0f0] p-4">
         <article className="bg-white rounded-lg shadow-md w-full max-w-md p-8">
@@ -154,12 +161,13 @@ export function SignInPage() {
               </div>
 
               <nav className="text-left">
-                <Link
-                  href="/forgot-password"
-                  className="text-[14px] font-semibold text-sky-500 hover:text-sky-600 hover:underline"
+                <button
+                  type="button"
+                  onClick={openForgotPasswordModal}
+                  className="!text-[14px] !font-semibold !text-sky-500 hover:!text-sky-600 hover:!underline !bg-transparent !border-none !cursor-pointer !p-0"
                 >
                   Esqueceu sua senha?
-                </Link>
+                </button>
               </nav>
 
               <form.Subscribe selector={(state) => [state.canSubmit, state.isValidating]}>
