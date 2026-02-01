@@ -337,10 +337,11 @@ export function SignUpPage() {
               {/* Submit Button */}
               <form.Subscribe
                 selector={(state) => {
-                  // Check if ALL fields have been touched
-                  const allFieldsTouched = Object.values(state.fieldMeta).every(
-                    (meta) => meta?.isTouched
-                  );
+                  // Check if ALL fields have been touched (and there are fields)
+                  const fieldMetaValues = Object.values(state.fieldMeta);
+                  const allFieldsTouched =
+                    fieldMetaValues.length > 0 &&
+                    fieldMetaValues.every((meta) => meta?.isTouched);
 
                   return {
                     canSubmit: state.canSubmit,

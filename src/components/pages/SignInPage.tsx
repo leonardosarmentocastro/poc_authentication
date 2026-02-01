@@ -16,8 +16,21 @@ import Image from "next/image";
 import { useState } from "react";
 import { ForgotPasswordModal } from "@/components/modals/ForgotPasswordModal";
 
+// Zod schemas for field-level validation
 const emailSchema = z.email({ error: "Formato de e-mail inválido" }).min(1, { error: "E-mail é obrigatório" });
-const passwordSchema = z.string().min(1, "Senha é obrigatória");
+const passwordSchema = z.string().min(1, { error: "Senha é obrigatória" });
+
+// Helper to create a validator from a Zod schema
+function createSchemaValidator<T>(schema: z.ZodType<T>) {
+  return ({ value }: { value: T }) => {
+    const result = schema.safeParse(value);
+    return result.success ? undefined : result.error.issues[0].message;
+  };
+}
+
+// Reusable validators
+const validateEmail = createSchemaValidator(emailSchema);
+const validatePassword = createSchemaValidator(passwordSchema);
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -86,10 +99,8 @@ export function SignInPage() {
                 <form.Field
                   name="email"
                   validators={{
-                    onBlur: ({ value }) => {
-                      const result = emailSchema.safeParse(value);
-                      return result.success ? undefined : result.error.issues[0].message;
-                    },
+                    onBlur: validateEmail,
+                    onChange: validateEmail,
                   }}
                 >
                   {(field) => (
@@ -125,10 +136,8 @@ export function SignInPage() {
                 <form.Field
                   name="password"
                   validators={{
-                    onBlur: ({ value }) => {
-                      const result = passwordSchema.safeParse(value);
-                      return result.success ? undefined : result.error.issues[0].message;
-                    },
+                    onBlur: validatePassword,
+                    onChange: validatePassword,
                   }}
                 >
                   {(field) => (
@@ -170,8 +179,22 @@ export function SignInPage() {
                 </button>
               </nav>
 
-              <form.Subscribe selector={(state) => [state.canSubmit, state.isValidating]}>
-                {([canSubmit, isValidating]) => (
+              <form.Subscribe
+                selector={(state) => {
+                  // Check if ALL fields have been touched (and there are fields)
+                  const fieldMetaValues = Object.values(state.fieldMeta);
+                  const allFieldsTouched =
+                    fieldMetaValues.length > 0 &&
+                    fieldMetaValues.every((meta) => meta?.isTouched);
+
+                  return {
+                    canSubmit: state.canSubmit,
+                    isValidating: state.isValidating,
+                    allFieldsTouched,
+                  };
+                }}
+              >
+                {({ canSubmit, isValidating, allFieldsTouched }) => (
                   <Button
                     type="submit"
                     fullWidth
@@ -179,7 +202,7 @@ export function SignInPage() {
                     size="md"
                     radius="md"
                     className="!text-[14px]"
-                    disabled={isSubmitting || !canSubmit || isValidating}
+                    disabled={isSubmitting || isValidating || !canSubmit || !allFieldsTouched}
                   >
                     {isSubmitting ? (
                       <Loader size="sm" color="white" />
