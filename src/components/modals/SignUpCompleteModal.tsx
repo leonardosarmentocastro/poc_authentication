@@ -40,7 +40,7 @@ export function SignUpCompleteModal({
 
   const handleConfirm = () => {
     handleClose();
-    router.push("/");
+    router.push("/signin");
   };
 
   return (

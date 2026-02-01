@@ -1,5 +1,5 @@
-import { SignInPage } from "@/components/pages/SignInPage";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <SignInPage />;
+  redirect("/signin");
 }

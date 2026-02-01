@@ -373,7 +373,7 @@ export function SignUpPage() {
           <footer className="mt-[20px] text-center">
             <p className="text-[14px] font-normal">Já tem uma conta?</p>
             <Link
-              href="/"
+              href="/signin"
               className="text-[14px] font-semibold text-sky-500 hover:text-sky-600 hover:underline"
             >
               Clique aqui para entrar na plataforma
