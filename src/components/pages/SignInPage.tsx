@@ -15,7 +15,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 
-const emailSchema = z.string().min(1, "E-mail é obrigatório").email("Formato de e-mail inválido");
+const emailSchema = z.email({ error: "Formato de e-mail inválido" }).min(1, { error: "E-mail é obrigatório" });
 const passwordSchema = z.string().min(1, "Senha é obrigatória");
 
 function sleep(ms: number) {
@@ -162,21 +162,25 @@ export function SignInPage() {
                 </Link>
               </nav>
 
-              <Button
-                type="submit"
-                fullWidth
-                color="dark"
-                size="md"
-                radius="md"
-                className="!text-[14px]"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? (
-                  <Loader size="sm" color="white" />
-                ) : (
-                  "Entrar na plataforma"
+              <form.Subscribe selector={(state) => [state.canSubmit, state.isValidating]}>
+                {([canSubmit, isValidating]) => (
+                  <Button
+                    type="submit"
+                    fullWidth
+                    color="dark"
+                    size="md"
+                    radius="md"
+                    className="!text-[14px]"
+                    disabled={isSubmitting || !canSubmit || isValidating}
+                  >
+                    {isSubmitting ? (
+                      <Loader size="sm" color="white" />
+                    ) : (
+                      "Entrar na plataforma"
+                    )}
+                  </Button>
                 )}
-              </Button>
+              </form.Subscribe>
             </fieldset>
           </form>
 
